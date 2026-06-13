@@ -332,39 +332,73 @@ Node *insert(Node *root, int key, int value) {
  * Level-order traversal for a "pretty" tree output.
  */
 void print_tree(Node *root) {
-    if (root == NULL) {
-        printf("Empty tree.\n");
-        return;
+  if (root == NULL) {
+    printf("Empty tree.\n");
+    return;
+  }
+  Node *queue[1024];
+  int head = 0, tail = 0;
+  queue[tail++] = root;
+
+  int current_level_count = 1;
+  int next_level_count = 0;
+
+  while (head < tail) {
+    Node *n = queue[head++];
+    current_level_count--;
+
+    printf("[");
+    for (int i = 0; i < n->num_keys; i++) {
+      printf("%d", n->keys[i]);
+      if (i < n->num_keys - 1)
+        printf(" ");
     }
-    Node *queue[1024];
-    int head = 0, tail = 0;
-    queue[tail++] = root;
+    printf("] ");
 
-    int current_level_count = 1;
-    int next_level_count = 0;
-
-    while (head < tail) {
-        Node *n = queue[head++];
-        current_level_count--;
-
-        printf("[");
-        for (int i = 0; i < n->num_keys; i++) {
-            printf("%d", n->keys[i]);
-            if (i < n->num_keys - 1) printf(" ");
-        }
-        printf("] ");
-
-        if (!n->is_leaf) {
-            for (int i = 0; i <= n->num_keys; i++) {
-                queue[tail++] = n->pointers[i];
-                next_level_count++;
-            }
-        }
-
-        if (current_level_count == 0) {
-            printf("\n");
-            current_level_count = next_level_count;
-            next_level_count = 0;
-        }
+    if (!n->is_leaf) {
+      for (int i = 0; i <= n->num_keys; i++) {
+        queue[tail++] = n->pointers[i];
+        next_level_count++;
+      }
     }
+    if (current_level_count == 0) {
+      printf("\n");
+      current_level_count = next_level_count;
+      next_level_count = 0;
+    }
+  }
+}
+
+/**
+ * get_tree_height:
+ * Calculates the height of the tree by traversing down the leftmost child.
+ */
+int get_tree_height(Node *root) {
+  if (root == NULL)
+    return 0;
+  int height = 0;
+  Node *c = root;
+  while (c != NULL) {
+    height++;
+    if (c->is_leaf)
+      break;
+    c = c->pointers[0];
+  }
+  return height;
+}
+
+/**
+ * count_total_nodes:
+ * Counts every node in the tree using a simple recursive traversal.
+ */
+long count_total_nodes(Node *root) {
+  if (root == NULL)
+    return 0;
+  if (root->is_leaf)
+    return 1;
+  long count = 1; // Count the current internal node
+  for (int i = 0; i <= root->num_keys; i++) {
+    count += count_total_nodes(root->pointers[i]);
+  }
+  return count;
 }
